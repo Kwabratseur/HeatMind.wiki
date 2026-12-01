@@ -1,8 +1,21 @@
 # User guide
 
-The deep manual for daily use. Screenshots are in
-[`docs/screenshots/`](https://github.com/Kwabratseur/home-heating-mpc/tree/main/docs/screenshots)
-in the repository.
+The deep manual for daily use. A rendered example of the generated house overview is
+[`www/house/house_section.svg`](https://github.com/Kwabratseur/HeatMind/blob/release/www/house/house_section.svg)
+in the repository; the live pages are the dashboards below.
+
+## Native entities (HACS integration)
+
+If you installed the integration ([HACS integration](HACS-integration.md)), you also get:
+
+- `switch.mpc_heating_active` — marker switch: **on** hands control from the AppDaemon line to
+  the integration (the AppDaemon engine goes to shadow via `hacs_marker`), **off** hands it
+  back. Default off = safe.
+- `sensor.mpc_heating_status` — the 15-minute diagnostic snapshot (zones, sensors, rooms, marker
+  state) as attributes; render it in any Lovelace card.
+- Services `mpc_heating.refresh` (force a new plan cycle) and `mpc_heating.fit_now` (fit the
+  model now). Call them from Developer tools → Services or an automation.
+- `custom:heatmind-card` via `view_mpc_hacs.yaml` for a native Lovelace view next to the iframes.
 
 ## Two pages, one product
 
@@ -65,7 +78,7 @@ Adjusting works inside the HA dashboard; outside it you see the values only.
 ### All controls
 
 One row per controlled zone: the measured temperature, the setpoint now, the planned setpoint, and
-the authority (how far MPC may move this zone, see [How it works](How-it-works)). The **boiler card**
+the authority (how far MPC may move this zone, see [How it works](How-it-works.md)). The **boiler card**
 shows the measured boiler temperature and its setpoint (logged per quarter as `tank`/`tank_sp`),
 the planned setpoint for the next 24 h (`dhw_sp` from the DHW plan), the advice with its reason, how
 often the boiler loaded in the shown period, and the old formula for comparison.
@@ -85,7 +98,7 @@ the weights from the sliders.
 
 ### Health
 
-- **Level** and what the next level needs (see [Installation](Installation#capability-levels)).
+- **Level** and what the next level needs (see [Installation](Installation.md#capability-levels)).
 - **Buttons**: *Fit now* (`refit`), *Previous model* (`restore`, again = swap back), *Learning mode*
   on/off (`learn_on` with days 1–14, default 3; `learn_off`, a fit follows automatically).
 - **Settings that participate**: which entities were found and are being used.
@@ -99,12 +112,12 @@ Run the learning mode when the fit cannot separate the parameters (Health shows 
 their bounds) or after big changes (new rooms, new radiator). Defaults: 3 days. It only varies
 while MPC is active and always inside the comfort band; the extra electricity is counted and shown
 as the price of learning. After it finishes, a refit runs automatically and is accepted only when
-it validates better (see [How it works](How-it-works)).
+it validates better (see [How it works](How-it-works.md)).
 
 ## The house page
 
 The generated cross-section with the Sankey below it: see
-[House render](House-render). Rooms are clickable (per-room temperature, preference, history);
+[House render](House-render.md). Rooms are clickable (per-room temperature, preference, history);
 the info block top-left summarises the heat balance and the Rc values. The iframe height is fitted
 from inside the page (`iframe_fit.js`): the controls page grows with its content (you scroll with
 the dashboard), the house page takes its natural height on desktop, capped to the screen, and the
