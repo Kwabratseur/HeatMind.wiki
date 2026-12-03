@@ -5,13 +5,13 @@ fitted and validated, what the optimiser minimises, and the safety layers around
 
 ## The quarter cycle
 
-Every 15 minutes `MPCEngine._cycle()` runs:
+Every 15 minutes the coordinator cycle (`engine.py`) runs:
 
 1. **Kalman update** of the RC model (temperatures + per-zone heat disturbance) → offset-free predictions.
 2. **Baseline**: what the user wants — setpoints from last week at the same time (or a recent manual change).
 3. **Optimise a 36 h plan**: common setpoint shift (pre-heat / coast / night setback), supply setpoint,
    fan level and blind position, against one cost in euro whose weights come from the chosen profile.
-4. **Write or log**: `input_boolean.mpc_active` on → the first step goes to the thermostats and the
+4. **Write or log**: `switch.mpc_heating_active` on → the first step goes to the thermostats and the
    heat pump; off → shadow mode, the plan is computed and shown but nothing is written.
 5. **Track prediction errors**; refit nightly (and at most once a day extra if errors stay large).
 6. **Publish**: `mpc.json` for the dashboard and `sensor.mpc_*` entities.
@@ -19,11 +19,11 @@ Every 15 minutes `MPCEngine._cycle()` runs:
 Long jobs (fit, profile comparison, 7-day outlook) run in their own threads, so a cycle stays a few
 seconds. A manual setpoint change is an override: that zone is left alone for 3 hours.
 
-![Quarter cycle](images/03_kwartiercyclus.svg)
+![Quarter cycle](../flowcharts/03_kwartiercyclus.svg)
 
-![Fit](images/04_fit.svg)
+![Fit](../flowcharts/04_fit.svg)
 
-![Optimiser](images/05_optimaliseren.svg)
+![Optimiser](../flowcharts/05_optimaliseren.svg)
 
 ## The thermal model (mpc_core.py)
 
@@ -32,9 +32,8 @@ outside, to the attic (or roof), to the crawl space, and between rooms. Step siz
 discretised exactly (matrix exponential). `mpc_core` is pure numpy, no Home Assistant code, so it
 is testable offline.
 
-Which rooms exist, on which floor, who is whose neighbour, and whether there is an attic comes
-from `huis.yaml` (see [House description](House-description.md)); without that file from the `zones`
-in the config. Two kinds of rooms:
+Which rooms exist, on which floor, who is whose neighbour, and whether there is an attic comes from
+the config-flow rooms/house steps (see [House & rooms](House-description.md)). Two kinds of rooms:
 
 - **Controlled** (index 0…NC−1): thermostat + emitter. MPC chooses the setpoint; the heat comes from
   the delivery model below.
@@ -51,11 +50,11 @@ C_m dT_m/dt = Σ Hm (T_z − T_m) + H_floor (T_o − T_m) + H_slab (T_m' − T_m
 q_z         = Q_rad + ρc·Qv·(T_o − T_z)/NZ + g·S·F_sun + kI·share·I + b + d_z
 ```
 
-Fitted parameters (from `huis.yaml` start values + the fit): `Cz` air+inventory capacity per room,
+Fitted parameters (from the config-flow house start values + the fit): `Cz` air+inventory capacity per room,
 `Cm` mass per floor, `Hm` air↔mass, `k_env` calibration of the stated U·A, `H_floor` ground,
 `Hc` to attic/roof, `H_slab` mass↔mass, `K` between rooms on a floor, `Kv` between floors, `g` solar
 share per room, `kI` internal-gain factor, `b` constant extra heat per room.
-![RC network](images/10_rc_netwerk.svg)
+![RC network](../flowcharts/10_rc_netwerk.svg)
 
 ### Heat delivery
 
@@ -82,7 +81,7 @@ DHW fraction, used in three places: measurement/fit (heat pump power counts only
 space heating), prediction (`dhw_availability` reserves the usual boiler runs, so MPC knows when it
 cannot heat and pre-heats around it), and resident status text.
 
-## Fitting and validation (nightly, mpc_learn.py)
+## Fitting and validation (nightly, engine + vendored core)
 
 The building model is fitted on the 24 h free-run error with measured heat as input
 (Levenberg–Marquardt with priors and ±3σ bounds, anchored to the measured heat-loss coefficient).
@@ -99,19 +98,30 @@ improvement. The previous model is kept and can be restored with one button. Dir
 values (thermostat offsets, solar ratio) update even when a fit is rejected. Every attempt is
 stored and shown on Health with the reason it was or was not accepted.
 
-### Learning mode
+### Learning
 
 Under normal operation the data are poorly exciting: the same setpoints every day, a supply
-setpoint that hardly moves. Identification needs inputs that vary independently. So the learning
-mode (only while MPC is active, always inside the comfort band) adds small deliberate variations:
-supply setpoint −4/0/+4 K per 2 h block (heating curve, emitter capacity, COP), zone setpoints
-−0.4/0/+0.4 K each on their own 2–4 h rhythm (capacities, couplings), master offset 0.3…1.5 K per
-block until the release curve is learned. Every variation is simulated first: if it would cost
-comfort (more than 0.5 K·h below the band over 36 h) it is halved, then dropped. The extra
-electricity is counted and shown as the price of learning. A "thermostat probe" parks zones with too
-few switching quarters near their own temperature in quiet hours so the switching point can be
-learned. At the end a refit runs automatically.
-![Learning mode](images/07_leermodus.svg)
+setpoint that hardly moves, a master thermostat always far above its own temperature. Identification
+needs inputs that vary independently, so the integration has **two learning modes** (`learn.py`,
+a port of the AppDaemon learning module):
+
+- a **session** — `mpc_heating.learn_on` with 0.5–14 days (the dashboard's *Start leermodus*
+  button; `mpc_heating.learn_off` stops early): full amplitude, only while MPC is active and always
+  inside the comfort band. Supply setpoint −4/0/+4 K per 2 h block (heating curve, emitter capacity,
+  COP), zone setpoints −0.4/0/+0.4 K each on their own 2–4 h rhythm (capacities, couplings), master
+  offset 0.3–1.5 K per block until the release curve is learned, and a "thermostat probe" that parks
+  zones with too few switching quarters near their own temperature in quiet hours so the switching
+  point can be learned. At the end a refit runs automatically.
+- **auto-learning** — `switch.mpc_heating_leermodus_auto` (default on): the same pattern at low
+  amplitude (`number.mpc_heating_leermodus_schaal`, default 0.25×), continuously while MPC steers,
+  until the daily budget (`number.mpc_heating_leermodus_budget`, default € 0.15) is spent.
+
+Every variation is simulated first: if it would cost comfort (more than 0.5 K·h below the band over
+36 h, or 0.25 K·h "too warm") it is halved, then reduced to setpoints only, then skipped. The extra
+electricity is counted and shown as the price of learning. The learned results (master release curve
+x90, per-zone thermostat offsets, solar ratio, fan curve) are shown on the Health tab and in
+`mpc.json` (`learning`).
+![Learning mode](../flowcharts/07_leermodus.svg)
 
 ## The optimiser
 
@@ -143,16 +153,16 @@ allowed but not something to heat towards.
 ### Preference
 
 The preference is what everything is built around. Per room, in order: a manual change still
-running; a fixed preference (`input_number.mpc_voorkeur_<zone>`, 0 = unused); the week pattern. The
-house-wide shift `input_number.mpc_voorkeur_offset` (−2…+2 K) adds to 2 and 3. The week pattern is
+running; a fixed preference (`number.mpc_heating_voorkeur_<zone>`, 0 = unused); the week pattern. The
+house-wide shift `number.mpc_heating_offset` (−2…+2 K) adds to 2 and 3. The week pattern is
 what applied last week in the same quarter, logged separately (`sp_pat`) without manual changes, so
 a one-time change does not return next week. In shadow mode the thermostats' own setpoints are the
 pattern: MPC learns your schedule before it takes over. A manual change (only changes with an HA
 user in the context count) runs until the next change in the pattern, at least 1 h, at most 12 h,
 never past the start of the night window. MPC's own writes do not count as manual.
-![Preference](images/11_voorkeur.svg)
+![Preference](../flowcharts/11_voorkeur.svg)
 
-## Trust and safety (mpc_trust.py)
+## Trust and safety (graded authority in the engine)
 
 MPC does not stop because one zone or one prediction goes wrong. Every zone gets an authority
 between 0 and 1 from its own 1 h prediction error (last 48 h): 1 up to 0.4 K, falling to 0 at 1.0 K.
@@ -165,7 +175,7 @@ setpoint = normal + g · alpha_z · (MPC − normal)   per zone
 ```
 
 and the blended plan is simulated again, so logged predictions match what is really sent.
-![Trust](images/06_vertrouwen.svg)
+![Trust](../flowcharts/06_vertrouwen.svg)
 
 A **full fallback** (MPC writes nothing, normal schedule back) is left for real trouble only: no
 fitted model, validation error above 1.5 K, the mean 1 h error above 1.5 K for 3 cycles in a row, or
@@ -183,7 +193,7 @@ Next to "too cold" MPC also guards "unexpectedly warm":
   hour has more than 1500 W of expected sun on the windows while the house is not cold. A room more
   than 0.5 K below its lower bound lifts the veto. The reason is shown on the master card and in the log.
 
-## Ventilation, blinds, sun (mpc_actuators.py)
+## Ventilation, blinds, sun (actuator layer in the engine)
 
 **Sun on the windows**: predicted solar gain comes from the Solcast PV forecast times an
 hour-of-day ratio (`sol_ratio_h`): windows and panels face the sun differently. The nightly fit
@@ -202,9 +212,9 @@ costs a little (0.05 €) and is at most once per hour during the day.
 
 **Fast guards** outside the optimiser always win: CO2 above the guard limit, bathroom humidity, and
 anything a person or automation changed by hand.
-![Ventilation and blinds](images/08_ventilatie_zonwering.svg)
+![Ventilation and blinds](../flowcharts/08_ventilatie_zonwering.svg)
 
-## 7-day outlook, prices, boiler (mpc_outlook.py, mpc_price.py)
+## 7-day outlook, prices, boiler (`ensemble.py` / `outlook.py` / price predictor)
 
 The optimiser plans 36 h; beyond that decisions matter little but the energy does (battery, EV,
 grid planning). So once an hour the model runs 7 days ahead: the MPC plan for the first 36 h, the
@@ -213,10 +223,10 @@ correlated outdoor-temperature error growing with lead time, sun p10–p90, inte
 the Kalman disturbance at its posterior spread. The band is **calibrated on reality**: every day
 the forecast daily kWh per lead (1–7 days) is compared with the measured space-heating kWh, and the
 band per lead is widened or narrowed until the stated p10–p90 matches the real errors.
-`sensor.mpc_heat_pump_energy_7d` carries per day p10/p50/p90, costs and an hourly kW forecast
-(HAEO format). The outlook also prices load, EV charge windows, a greedy 7-day battery plan,
+In HACS the same data is published in `mpc.json` under `outlook` (per day p10/p50/p90 + costs,
+hourly bands). The outlook also prices load, EV charge windows, a greedy 7-day battery plan,
 per-profile week simulations, island autonomy per start day, and comfort alerts.
-![Outlook](images/09_vooruitblik.svg)
+![Outlook](../flowcharts/09_vooruitblik.svg)
 
 **Price predictor**: day-ahead prices are known until the end of today (tomorrow after ~13:00).
 Beyond that a ridge regression predicts the all-in price from what is forecast further ahead:
@@ -236,10 +246,10 @@ and the heat pump then does not heat the house — so the boiler setpoint decide
 made. MPC chooses it from the rank of the current price against the coming 24 h (known prices,
 then the predictor): <15 % cheaper hours ahead → 60 °C, <35 % → 55 °C, <65 % → 50 %, <85 % →
 47 °C, else 45 °C; at ≤ 0.05 €/kWh always maximum. The advice is always published
-(`sensor.mpc_dhw_setpoint` with the 24 h plan); written to the heat pump only when
-`input_boolean.mpc_boiler_actief` is on and MPC is steering, at most once per hour.
+(`future.dhw_sp` in `mpc.json`); written to the heat pump only when
+`switch.mpc_heating_boiler_actief` is on and MPC is steering, at most once per hour.
 
-## Summer cooling (mpc_cooling.py, CoolingMixin)
+## Summer cooling (extras block `cooling`)
 
 Three layers, all veto-first:
 
@@ -260,26 +270,26 @@ In summer the heating plan is vetoed (no heating setpoints, no supply setpoint);
 *Verwarmen* does the opposite. Night cooling runs through the fan — the optimiser already
 weighs ventilation heat, so "fan high on a cool night" wins the trade-off by itself.
 
-## Appliance learning (mpc_appliances.py)
+## Appliance learning (ported; `appliances.py`)
 
-The engine normally splits measured internal gains over the zones with fixed shares. This
-module learns which room each appliance actually warms: per appliance and per zone it computes
-the room's excess temperature (vs the house mean) with the appliance on vs off (Welch
-t-statistic, night window 23:00–07:00 preferred) and the correlation between appliance power
-and the room's temperature change. A pair becomes a **proposal** only at |contrast| ≥ 0.25 K,
-|t| ≥ 3 with enough samples — and is applied only after you accept it, because correlation is
-not attribution (a desk lamp "correlates" with the bedroom via the sun). Accepted pairs make
-per-zone electric gains (`sensor.hf_gain_electric_<zone>`) measurable, which the engine then
-credits to the right room. Logs: `appliances.jsonl` (~30 days).
+The engine normally splits measured internal gains over the zones with fixed shares. Appliance
+learning makes that attribution measurable: per appliance and per zone it computes the room's excess
+temperature (vs the house mean) with the appliance on vs off (Welch t-statistic, night window
+23:00–07:00 preferred) and the correlation between appliance power and the room's temperature
+change. A pair becomes a **proposal** only at |contrast| ≥ 0.25 K, |t| ≥ 3 with enough samples —
+and is applied only after you accept it, because correlation is not attribution (a desk lamp
+"correlates" with the bedroom via the sun). Accepted pairs make per-zone electric gains measurable,
+which the engine then credits to the right room. The same scan also learns the **fan bands** (which
+ventilation level actually cools which room at night). Progress and decisions are published in
+`sensor.mpc_appliance_correlations` / `sensor.mpc_appliance_links` and on the dashboard's learning
+tab; commands go over the HA event `mpc_corr` (`scan` / `accept` / `reject` / `reset`), or the
+*Huisscan* button (`mpc_heating.discover_house`). Logs: `appliances.jsonl` (~30 days).
 
-## The HACS integration (custom_components/mpc_heating)
+## Packaging: the HACS integration (`custom_components/mpc_heating`)
 
 Same core, native packaging: `config_flow`/`options_flow` wizard (name → rooms → house →
-sensors), a `DataUpdateCoordinator` (15 min) that keeps the Kalman estimator and fitted
-params in HA's `Store`, `engine.py` (shadow engine: live states → forecast inputs → vendored
-core in `core/`), `sensor.py` (`sensor.mpc_heating_status`), `switch.py` (the marker switch
-`switch.mpc_heating_active`), and services `mpc_heating.refresh` / `mpc_heating.fit_now`.
-The AppDaemon engine and the integration never write at once: while the marker is on, the
-AppDaemon side forces shadow mode (`hacs_marker` in `apps.yaml`). See
-[HACS integration](HACS-integration.md) and
-[docs/HACS.md](https://github.com/Kwabratseur/HeatMind/blob/release/docs/HACS.md).
+sensors → advanced → extras), a `DataUpdateCoordinator` (15 min), `engine.py` (live states →
+forecast inputs → vendored core in `core/`), `sensor.py`/`switch.py`/`number.py`/… for the
+`mpc_heating.*` entities incl. the marker switch `switch.mpc_heating_active`, and services
+`mpc_heating.refresh` / `fit_now` / `presence_control` / `import_appdaemon_config`. The legacy
+AppDaemon line is retired (2026-12-03) — see [HACS integration](HACS-integration.md).
