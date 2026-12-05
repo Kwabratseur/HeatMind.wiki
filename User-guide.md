@@ -6,7 +6,7 @@ The deep manual for daily use. The live pages are the dashboard cards from the c
 
 ## Native entities (HACS integration)
 
-The integration ([HACS integration](HACS-integration.md)) exposes:
+The integration ([HACS integration](HACS-integration)) exposes:
 
 - `switch.mpc_heating_active` — marker switch: **on** = MPC steers (writes setpoints/supply/fan/
   blinds/boiler), **off** (default, restored after restart) = shadow mode: plan is computed and
@@ -16,7 +16,7 @@ The integration ([HACS integration](HACS-integration.md)) exposes:
 - Services `mpc_heating.refresh` (force a new plan cycle), `mpc_heating.fit_now` (fit the model
   now), `mpc_heating.presence_control`. Call them from Developer tools → Actions or an automation.
 - Control entities under the `mpc_heating` device (see
-  [Configuration reference](Configuration-reference.md#control-entities-created-by-the-integration)).
+  [Configuration reference](Configuration-reference#control-entities-created-by-the-integration)).
 
 ## Two pages, one product
 
@@ -79,7 +79,7 @@ Adjusting works inside the HA dashboard; outside it you see the values only.
 ### All controls
 
 One row per controlled zone: the measured temperature, the setpoint now, the planned setpoint, and
-the authority (how far MPC may move this zone, see [How it works](How-it-works.md)). The **boiler card**
+the authority (how far MPC may move this zone, see [How it works](How-it-works)). The **boiler card**
 shows the measured boiler temperature and its setpoint (logged per quarter as `tank`/`tank_sp`),
 the planned setpoint for the next 24 h (`dhw_sp` from the DHW plan), the advice with its reason, how
 often the boiler loaded in the shown period, and the old formula for comparison.
@@ -99,7 +99,7 @@ the weights from the sliders.
 
 ### Health
 
-- **Level** and what the next level needs (see [Installation](Installation.md#capability-levels)).
+- **Level** and what the next level needs (see [Installation](Installation#capability-levels)).
 - **Buttons/actions**: *Fit now* (`mpc_heating.fit_now`), *Previous model* (`restore_model`),
   *Start/stop leermodus* (`mpc_heating.learn_on`/`learn_off`, 1/3/7 days), *Huisscan*
   (`discover_house`) for appliance learning.
@@ -112,7 +112,7 @@ the weights from the sliders.
 
 The model refits automatically (nightly and when errors stay large); `mpc_heating.fit_now`
 forces one. For parameter separation there are two modes (details in
-[How it works](How-it-works.md#learning)):
+[How it works](How-it-works#learning)):
 
 - **auto-learning** — `switch.mpc_heating_leermodus_auto` (default on): small excitations while MPC
   steers, amplitude `number.mpc_heating_leermodus_schaal`, within the daily budget

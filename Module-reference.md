@@ -1,7 +1,7 @@
 # Module reference — `custom_components/mpc_heating/`
 
 What every integration module does. All configuration keys are in the
-[Configuration reference](Configuration-reference.md).
+[Configuration reference](Configuration-reference).
 
 > The Python files at the **repo root** (`mpc_engine.py`, `mpc_core.py`, `mpc_learn.py`, …) are the
 > retired AppDaemon line (stopped 2026-12-03). They are kept in history for reference only — do not
@@ -16,7 +16,7 @@ What every integration module does. All configuration keys are in the
 - **`config_flow.py` / `options_flow.py`** — the wizard (name/rooms/house/sensors/advanced/outlook/extras)
   and the options flow; schema version + `async_migrate_entry`. The extras step takes free-form JSON
   (actuator blocks **and** engine settings such as `price_model`, `temp_sources`, `weights`, gate/master
-  thresholds — see [Configuration reference](Configuration-reference.md)).
+  thresholds — see [Configuration reference](Configuration-reference)).
 - **`coordinator.py`** — `DataUpdateCoordinator`: one MPC cycle every 15 min; publishes the status/plan
   sensors and `mpc.json`/`live.json`; writes NaN/Inf as null (JSON-safe).
 - **`engine.py`** — the MPC loop: builds inputs from history + live states, runs the optimiser, applies

@@ -3,6 +3,10 @@
 This page explains the whole system: the thermal model, the 15-minute cycle, how the model is
 fitted and validated, what the optimiser minimises, and the safety layers around it.
 
+![Measure, learn, plan, act](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/images/how-it-works.png)
+
+![The learned RC network with live heat flows](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/images/rc-network-flow.gif)
+
 ## The quarter cycle
 
 Every 15 minutes the coordinator cycle (`engine.py`) runs:
@@ -19,11 +23,11 @@ Every 15 minutes the coordinator cycle (`engine.py`) runs:
 Long jobs (fit, profile comparison, 7-day outlook) run in their own threads, so a cycle stays a few
 seconds. A manual setpoint change is an override: that zone is left alone for 3 hours.
 
-![Quarter cycle](../flowcharts/03_kwartiercyclus.svg)
+![Quarter cycle](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/03_kwartiercyclus.svg)
 
-![Fit](../flowcharts/04_fit.svg)
+![Fit](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/04_fit.svg)
 
-![Optimiser](../flowcharts/05_optimaliseren.svg)
+![Optimiser](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/05_optimaliseren.svg)
 
 ## The thermal model (mpc_core.py)
 
@@ -33,7 +37,7 @@ discretised exactly (matrix exponential). `mpc_core` is pure numpy, no Home Assi
 is testable offline.
 
 Which rooms exist, on which floor, who is whose neighbour, and whether there is an attic comes from
-the config-flow rooms/house steps (see [House & rooms](House-description.md)). Two kinds of rooms:
+the config-flow rooms/house steps (see [House & rooms](House-description)). Two kinds of rooms:
 
 - **Controlled** (index 0…NC−1): thermostat + emitter. MPC chooses the setpoint; the heat comes from
   the delivery model below.
@@ -54,7 +58,7 @@ Fitted parameters (from the config-flow house start values + the fit): `Cz` air+
 `Cm` mass per floor, `Hm` air↔mass, `k_env` calibration of the stated U·A, `H_floor` ground,
 `Hc` to attic/roof, `H_slab` mass↔mass, `K` between rooms on a floor, `Kv` between floors, `g` solar
 share per room, `kI` internal-gain factor, `b` constant extra heat per room.
-![RC network](../flowcharts/10_rc_netwerk.svg)
+![RC network](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/10_rc_netwerk.svg)
 
 ### Heat delivery
 
@@ -121,7 +125,7 @@ Every variation is simulated first: if it would cost comfort (more than 0.5 K·h
 electricity is counted and shown as the price of learning. The learned results (master release curve
 x90, per-zone thermostat offsets, solar ratio, fan curve) are shown on the Health tab and in
 `mpc.json` (`learning`).
-![Learning mode](../flowcharts/07_leermodus.svg)
+![Learning mode](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/07_leermodus.svg)
 
 ## The optimiser
 
@@ -160,7 +164,7 @@ a one-time change does not return next week. In shadow mode the thermostats' own
 pattern: MPC learns your schedule before it takes over. A manual change (only changes with an HA
 user in the context count) runs until the next change in the pattern, at least 1 h, at most 12 h,
 never past the start of the night window. MPC's own writes do not count as manual.
-![Preference](../flowcharts/11_voorkeur.svg)
+![Preference](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/11_voorkeur.svg)
 
 ## Trust and safety (graded authority in the engine)
 
@@ -175,7 +179,7 @@ setpoint = normal + g · alpha_z · (MPC − normal)   per zone
 ```
 
 and the blended plan is simulated again, so logged predictions match what is really sent.
-![Trust](../flowcharts/06_vertrouwen.svg)
+![Trust](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/06_vertrouwen.svg)
 
 A **full fallback** (MPC writes nothing, normal schedule back) is left for real trouble only: no
 fitted model, validation error above 1.5 K, the mean 1 h error above 1.5 K for 3 cycles in a row, or
@@ -212,7 +216,7 @@ costs a little (0.05 €) and is at most once per hour during the day.
 
 **Fast guards** outside the optimiser always win: CO2 above the guard limit, bathroom humidity, and
 anything a person or automation changed by hand.
-![Ventilation and blinds](../flowcharts/08_ventilatie_zonwering.svg)
+![Ventilation and blinds](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/08_ventilatie_zonwering.svg)
 
 ## 7-day outlook, prices, boiler (`ensemble.py` / `outlook.py` / price predictor)
 
@@ -226,7 +230,7 @@ band per lead is widened or narrowed until the stated p10–p90 matches the real
 In HACS the same data is published in `mpc.json` under `outlook` (per day p10/p50/p90 + costs,
 hourly bands). The outlook also prices load, EV charge windows, a greedy 7-day battery plan,
 per-profile week simulations, island autonomy per start day, and comfort alerts.
-![Outlook](../flowcharts/09_vooruitblik.svg)
+![Outlook](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/flowcharts/09_vooruitblik.svg)
 
 **Price predictor**: day-ahead prices are known until the end of today (tomorrow after ~13:00).
 Beyond that a ridge regression predicts the all-in price from what is forecast further ahead:
@@ -292,4 +296,4 @@ sensors → advanced → extras), a `DataUpdateCoordinator` (15 min), `engine.py
 forecast inputs → vendored core in `core/`), `sensor.py`/`switch.py`/`number.py`/… for the
 `mpc_heating.*` entities incl. the marker switch `switch.mpc_heating_active`, and services
 `mpc_heating.refresh` / `fit_now` / `presence_control` / `import_appdaemon_config`. The legacy
-AppDaemon line is retired (2026-12-03) — see [HACS integration](HACS-integration.md).
+AppDaemon line is retired (2026-12-03) — see [HACS integration](HACS-integration).

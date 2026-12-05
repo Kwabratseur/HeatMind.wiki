@@ -24,14 +24,14 @@ them.
 
 Floor envelope (W/K to the ground/crawl space), calibration factor for the stated U·A, and an
 optional attic temperature sensor. Rooms, floors, neighbours and the attic drive the RC network
-(see [How it works](How-it-works.md)); the dashboard renders the house map from the `layout`
+(see [How it works](How-it-works)); the dashboard renders the house map from the `layout`
 attribute of `sensor.mpc_heating_status`.
 
 ## Sensors (advanced step)
 
-All entity roles are listed in the [Configuration reference](Configuration-reference.md#health-roles-sensor-keys-advanced-step);
+All entity roles are listed in the [Configuration reference](Configuration-reference#health-roles-sensor-keys-advanced-step);
 Health reports which are found and which are still missing for the next capability level.
 
 The generated cross-section + Sankey house page is part of the companion dashboard repo:
 [Kwabratseur/heatmind-dashboard](https://github.com/Kwabratseur/heatmind-dashboard) (historical
-design doc: [House render](House-render.md)).
+design doc: [House render](House-render)).

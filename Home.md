@@ -1,5 +1,7 @@
 # HeatMind — Home Heating MPC
 
+![HeatMind](https://raw.githubusercontent.com/Kwabratseur/HeatMind/release/docs/images/hero.png)
+
 Model-predictive heating control for **Home Assistant**, distributed as a HACS integration
 (`custom_components/mpc_heating`, repo `Kwabratseur/HeatMind`, branch `release`). It optimises
 per-room setpoints against weather and energy-price forecasts, learns the thermal behaviour of
@@ -25,7 +27,7 @@ checks in HA, the `mpc_heating` log, and the dashboard pages.
 4. Install the companion UI repo [Kwabratseur/heatmind-dashboard](https://github.com/Kwabratseur/heatmind-dashboard)
    (HACS, category Frontend) and add a `custom:heatmind-page` card (`page: mpc` or `page: house`).
 
-See [Installation](Installation.md) for the full walkthrough and [HACS integration](HACS-integration.md)
+See [Installation](Installation) for the full walkthrough and [HACS integration](HACS-integration)
 for everything the integration exposes.
 
 ## At a glance
@@ -54,14 +56,14 @@ stays seconds. The flowcharts in `docs/flowcharts/` depict this same core.
 
 ## Pages
 
-- **[Installation](Installation.md)** — install via HACS, step by step, capability levels.
-- **[User guide](User-guide.md)** — daily use: control bar, tabs, preferences, health.
-- **[How it works](How-it-works.md)** — the model, the quarter cycle, the optimiser, trust, the 7-day outlook.
-- **[HACS integration](HACS-integration.md)** — entities, services, marker switch, Lovelace, releases.
-- **[Module reference](Module-reference.md)** — what every integration module does.
-- **[Configuration reference](Configuration-reference.md)** — every config-flow/options/extras key.
-- **[House & rooms](House-description.md)** — how rooms, floors and sensors are configured.
-- **[Troubleshooting](Troubleshooting.md)** — health checks, levels, and what to do when something is off.
+- **[Installation](Installation)** — install via HACS, step by step, capability levels.
+- **[User guide](User-guide)** — daily use: control bar, tabs, preferences, health.
+- **[How it works](How-it-works)** — the model, the quarter cycle, the optimiser, trust, the 7-day outlook.
+- **[HACS integration](HACS-integration)** — entities, services, marker switch, Lovelace, releases.
+- **[Module reference](Module-reference)** — what every integration module does.
+- **[Configuration reference](Configuration-reference)** — every config-flow/options/extras key.
+- **[House & rooms](House-description)** — how rooms, floors and sensors are configured.
+- **[Troubleshooting](Troubleshooting)** — health checks, levels, and what to do when something is off.
 
 ## Status
 

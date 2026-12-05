@@ -1,20 +1,24 @@
 **HeatMind (MoPreCont)** — HACS integration
 
-[Home](Home.md)
+[Home](Home)
+
+**See it**
+- [Screenshots](Screenshots)
+- [Results from a real house](Results)
 
 **Getting started**
-- [Installation](Installation.md)
-- [User guide](User-guide.md)
-- [Troubleshooting](Troubleshooting.md)
+- [Installation](Installation)
+- [User guide](User-guide)
+- [Troubleshooting](Troubleshooting)
 
 **How it works**
-- [How it works](How-it-works.md)
-- [HACS integration](HACS-integration.md)
-- [Module reference](Module-reference.md)
+- [How it works](How-it-works)
+- [HACS integration](HACS-integration)
+- [Module reference](Module-reference)
 
 **Reference**
-- [Configuration reference](Configuration-reference.md)
-- [House & rooms (config flow)](House-description.md)
+- [Configuration reference](Configuration-reference)
+- [House & rooms (config flow)](House-description)
 
 **Project docs** (in the repository, not the wiki)
 - [Releasing / versioning](https://github.com/Kwabratseur/HeatMind/blob/release/docs/RELEASING.md)

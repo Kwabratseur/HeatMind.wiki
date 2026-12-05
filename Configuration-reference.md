@@ -65,7 +65,7 @@ One free-form JSON dict in the extras step for actuator blocks:
   for the future `ev_plan` when no plan exists.
 - `fan`/`blinds`/`boiler` drive the fan, blind and DHW setpoint actuators; `cooling` switches on
   summer cooling (season detection, dew-point-limited supply, per-zone valves — see
-  [How it works](How-it-works.md#summer-cooling-extras-block-cooling)).
+  [How it works](How-it-works#summer-cooling-extras-block-cooling)).
 - The same extras JSON can also carry engine settings that have no form field yet:
   `price_model`, `temp_sources`, `weights`, gate/master thresholds (`gate_*`, `master_*`).
 
@@ -89,4 +89,4 @@ are driven by the entities listed above and the `learn_on`/`learn_off` services 
 0.5–14 days at full amplitude; auto-learning runs continuously within its daily budget).
 Settings without a form field go in the extras JSON (`price_model`, `temp_sources`, `weights`,
 `gate_*`/`master_*`). Everything else (cycle, horizon, comfort band, trust thresholds) is code-level
-and covered in [How it works](How-it-works.md).
+and covered in [How it works](How-it-works).

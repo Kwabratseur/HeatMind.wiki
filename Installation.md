@@ -37,7 +37,7 @@ Settings → Devices & services → **Add integration** → "Home Heating MPC" (
 5. **advanced** — every health role (ventilation, solar, internal gains, Solcast days, master,
    battery, EV, …);
 6. **extras** — one JSON dict for actuator blocks: `fan`, `blinds`, `cooling`, `boiler`, `ev`
-   (see [Configuration reference](Configuration-reference.md#extras-json)).
+   (see [Configuration reference](Configuration-reference#extras-json)).
 
 The options flow (⋮ → Configure on the entry) edits all of this later without re-running the
 wizard; a HACS code update never requires the wizard again unless the config schema version changes
