@@ -19,8 +19,11 @@
 - [How it works](How-it-works)
 - [HACS integration](HACS-integration)
 - [Module reference](Module-reference)
+- [House picture](House-render)
 
 **Reference**
+- [Entities](Entities)
+- [All settings](Settings)
 - [Actions (services)](Actions)
 - [Supported devices](Supported-devices)
 - [Known limitations](Known-limitations)
@@ -37,6 +40,5 @@
 - [Lovelace / UI conversion study (historical)](https://github.com/Kwabratseur/HeatMind/blob/release/docs/UI-LOVELACE.md)
 - [AI usage disclosure](https://github.com/Kwabratseur/HeatMind/blob/release/AI_USAGE.md)
 
-> The legacy AppDaemon line (repo-root `*.py`, `apps.yaml`) is retired since 2026-12-03; the HACS
-> integration is the only supported way to run HeatMind. The house-render generator and the
-> `www/house/` pages live in [Kwabratseur/heatmind-dashboard](https://github.com/Kwabratseur/heatmind-dashboard).
+> The AppDaemon apps of 2025–2026 are retired; the HACS integration is the only way to run HeatMind.
+> The dashboard is in [Kwabratseur/heatmind-dashboard](https://github.com/Kwabratseur/heatmind-dashboard).
