@@ -3,6 +3,8 @@
 [Home](Home)
 
 **See it**
+- [Diorama and the guided tour](Diorama)
+- [HeatMind Lab: try it first](HeatMind-Lab)
 - [Screenshots](Screenshots)
 - [Results from a real house](Results)
 
