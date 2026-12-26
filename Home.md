@@ -23,7 +23,8 @@ checks in HA, the `mpc_heating` log, and the dashboard pages.
 ## See what it does
 
 - **In Home Assistant**: the question mark at the top of every dashboard page opens a two-minute tour and answers
-  questions such as *Why is HeatMind doing this now?* See [Diorama and the guided tour](Diorama).
+  questions such as *Why is HeatMind doing this now?* *Explain every field* tells you what anything you point at is. See
+  [the guided tour](Diorama#start-with-the-tour) and [Explain every field](Diorama#explain-every-field).
 - **Before you install or buy anything**: the app [HeatMind Lab](HeatMind-Lab) simulates a house on your own
   computer. One click answers questions such as *Is a bigger battery worth it?*
 
